@@ -215,6 +215,16 @@ class BenchmarkingTest(parameterized.TestCase):
         jax.block_until_ready(f(x))
       assert profile.total_op_time.total_seconds() > 0  # check is nonzero
       self.assertIsNone(profile.xprof_url)
+      stats = profile.get_kernel_stats(return_dict=True)
+      self.assertIsInstance(stats, list)
+      stats_json = profile.get_kernel_stats(
+          return_dict=False, output_format='json'
+      )
+      self.assertIsInstance(stats_json, str)
+      stats_md = profile.get_kernel_stats(
+          return_dict=False, output_format='markdown'
+      )
+      self.assertIn('| Kernel |', stats_md)
 
     with self.subTest('Include only all.'):
       with benchmarking.XprofProfileSession(
