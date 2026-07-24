@@ -15,6 +15,7 @@
 """Autotuning API."""
 
 from collections.abc import Callable, Mapping
+from concurrent import futures
 import dataclasses
 import inspect
 import json
@@ -325,7 +326,8 @@ def autotune(
     ignore_cache: bool = False,
     all_implementations: bool = False,
     progress_bar: bool = True,
-    event_filter_regex: str | None = None,
+    timeout: float | None = None,
+    max_workers: int | None = None,
 ) -> AutotuningResult:
   """Autotunes all captured ops in x.
 
@@ -339,9 +341,9 @@ def autotune(
     all_implementations: Whether to autotune all implementations of the op that
       is tunable on the current device.
     progress_bar: Whether to show a progress bar (default: `True`).
-    event_filter_regex: Reported timing sums all XLA operations in `f` by
-      default. This regex enables filtering by specific event names to report
-      timing for just a subset of events that match the pattern.
+    timeout: Time limit in seconds for autotuning.
+    max_workers: Maximum number of worker threads for parallel compilation
+      during autotuning.
 
   Returns:
     An `AutotuningResult` object of the autotuned ops.
@@ -386,12 +388,22 @@ def autotune(
         postfix={"Total microbenchmarks": sum(map(num_configs, bound_args))},
     )
 
+  custom_autotuner = autotuner.Autotuner()
+  if max_workers is not None:
+    custom_autotuner = autotuner.Autotuner(
+        compile_executor_fn=lambda **kwargs: futures.ThreadPoolExecutor(
+            max_workers=max_workers
+        )
+    )
+
   for bound_arg in bound_args:
     try:
       data.append((
           bound_arg,
           bound_arg.autotune(
-              event_filter_regex=event_filter_regex, cache_results=False
+              cache_results=False,
+              timeout=timeout,
+              autotuner=custom_autotuner,
           ),
       ))
     except Exception:  # pylint: disable=broad-exception-caught

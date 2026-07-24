@@ -13,6 +13,7 @@
 # limitations under the License.
 # ==============================================================================
 
+from concurrent import futures
 import dataclasses
 from typing import Any, ClassVar
 
@@ -24,6 +25,7 @@ import jax.numpy as jnp
 from tokamax._src import batching
 from tokamax._src import config as config_lib
 from tokamax._src import utils
+from tokamax._src.autotuning import autotuner
 from tokamax._src.ops import op as op_lib
 from tokamax._src.ops.attention import arg_specs as attn_arg_specs
 from tokamax._src.ops.attention import base as attn_base
@@ -162,6 +164,33 @@ class BoundArgumentsTest(parameterized.TestCase):
     results = _FakeOp().bind(x, y).autotune({config})
     self.assertIs(results.fastest_config, config)
     self.assertNotEmpty(cache)
+
+  def test_autotune_with_timeout(self):
+    config = _FakeOpConfig(3)
+    x = jnp.zeros((1, 2))
+    y = jnp.ones((1, 2))
+    results = (
+        _FakeOp()
+        .bind(x, y)
+        .autotune({config}, cache_results=False, timeout=120.0)
+    )
+    self.assertIs(results.fastest_config, config)
+
+  def test_autotune_with_max_workers(self):
+    config = _FakeOpConfig(3)
+    x = jnp.zeros((1, 2))
+    y = jnp.ones((1, 2))
+    t = autotuner.Autotuner(
+        compile_executor_fn=lambda **kwargs: futures.ThreadPoolExecutor(
+            max_workers=1
+        )
+    )
+    results = (
+        _FakeOp()
+        .bind(x, y)
+        .autotune({config}, cache_results=False, autotuner=t)
+    )
+    self.assertIs(results.fastest_config, config)
 
   @parameterized.parameters(
       ((1,), (None,)), ((0, 0), (0, None)), ((1, 0), (None, 0))
