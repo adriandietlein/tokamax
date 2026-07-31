@@ -179,6 +179,69 @@ class FlashLcePallasMosaicTpuKernelTest(parameterized.TestCase):
           reduction="none",
       ),
       dict(
+          testcase_name="fwd_b_non_aligned_block_size_sum_reduction_test",
+          b_dim=4352,
+          h_dim=1024,
+          v_dim=2048,
+          reduction="sum",
+      ),
+      dict(
+          testcase_name="fwd_b_non_aligned_block_size_mean_reduction_test",
+          b_dim=4352,
+          h_dim=1024,
+          v_dim=2048,
+          reduction="mean",
+      ),
+      dict(
+          testcase_name="fwd_b_non_aligned_block_size_none_reduction_test",
+          b_dim=4352,
+          h_dim=1024,
+          v_dim=2048,
+          reduction="none",
+      ),
+      dict(
+          testcase_name="fwd_b_non_aligned_multiple_of_128_sum_reduction_test",
+          b_dim=5133,
+          h_dim=1024,
+          v_dim=2048,
+          reduction="sum",
+      ),
+      dict(
+          testcase_name="fwd_b_non_aligned_multiple_of_128_mean_reduction_test",
+          b_dim=5133,
+          h_dim=1024,
+          v_dim=2048,
+          reduction="mean",
+      ),
+      dict(
+          testcase_name="fwd_b_non_aligned_multiple_of_128_none_reduction_test",
+          b_dim=5133,
+          h_dim=1024,
+          v_dim=2048,
+          reduction="none",
+      ),
+      dict(
+          testcase_name="fwd_all_non_aligned_sum_reduction_test",
+          b_dim=5133,
+          h_dim=1288,
+          v_dim=2664,
+          reduction="sum",
+      ),
+      dict(
+          testcase_name="fwd_all_non_aligned_mean_reduction_test",
+          b_dim=5133,
+          h_dim=1288,
+          v_dim=2664,
+          reduction="mean",
+      ),
+      dict(
+          testcase_name="fwd_all_non_aligned_none_reduction_test",
+          b_dim=5133,
+          h_dim=1288,
+          v_dim=2664,
+          reduction="none",
+      ),
+      dict(
           testcase_name="fwd_bfloat16_sum_reduction_test",
           b_dim=4096,
           h_dim=512,
@@ -337,6 +400,48 @@ class FlashLcePallasMosaicTpuKernelTest(parameterized.TestCase):
           v_dim=2048,
           reduction="mean",
       ),
+      dict(
+          testcase_name="bwd_b_non_aligned_block_size_sum_reduction_test",
+          b_dim=4352,
+          h_dim=1024,
+          v_dim=2048,
+          reduction="sum",
+      ),
+      dict(
+          testcase_name="bwd_b_non_aligned_block_size_mean_reduction_test",
+          b_dim=4352,
+          h_dim=1024,
+          v_dim=2048,
+          reduction="mean",
+      ),
+      dict(
+          testcase_name="bwd_b_non_aligned_multiple_of_128_sum_reduction_test",
+          b_dim=5133,
+          h_dim=1024,
+          v_dim=2048,
+          reduction="sum",
+      ),
+      dict(
+          testcase_name="bwd_b_non_aligned_multiple_of_128_mean_reduction_test",
+          b_dim=5133,
+          h_dim=1024,
+          v_dim=2048,
+          reduction="mean",
+      ),
+      dict(
+          testcase_name="bwd_all_non_aligned_sum_reduction_test",
+          b_dim=5133,
+          h_dim=1288,
+          v_dim=2664,
+          reduction="sum",
+      ),
+      dict(
+          testcase_name="bwd_all_non_aligned_mean_reduction_test",
+          b_dim=5133,
+          h_dim=1288,
+          v_dim=2664,
+          reduction="mean",
+      ),
   )
   def test_kernel_bwd_matches_reference(self, b_dim, h_dim, v_dim, reduction):
     config = kernel.get_heuristic_bwd_config(b_dim, h_dim, v_dim)
@@ -381,12 +486,6 @@ class FlashLcePallasMosaicTpuKernelTest(parameterized.TestCase):
     )
 
   @parameterized.named_parameters(
-      dict(
-          testcase_name="b_dimension_not_multiple_of_b_block_size",
-          b_dim=1500,
-          h_dim=512,
-          v_dim=1024,
-      ),  # B dimension is not a multiple b_block_size
       dict(
           testcase_name="h_dimension_not_multiple_of_8",
           b_dim=1024,
